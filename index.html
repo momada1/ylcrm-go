@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
+<meta name="referrer" content="no-referrer">
+<title>翼连CRM · 正在打开</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(150deg, #0f2b4c 0%, #1b4f86 55%, #2a7ab8 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #fff; padding: 24px;
+  }
+  .card {
+    width: 100%; max-width: 380px; text-align: center;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18);
+    border-radius: 18px; padding: 30px 22px 26px;
+    backdrop-filter: blur(6px);
+  }
+  .brand { font-size: 13px; letter-spacing: 3px; opacity: .75; }
+  .title { font-size: 24px; font-weight: 600; margin: 10px 0 4px; letter-spacing: 1px; }
+  .sub { font-size: 12px; opacity: .7; margin-bottom: 22px; }
+  .spinner {
+    width: 34px; height: 34px; margin: 0 auto 16px;
+    border: 3px solid rgba(255,255,255,.25); border-top-color: #fff;
+    border-radius: 50%; animation: spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tip { font-size: 14px; opacity: .9; min-height: 20px; }
+  .btn {
+    display: none; margin: 16px auto 0; padding: 11px 20px;
+    background: #fff; color: #134a7c; font-size: 15px; font-weight: 600;
+    border-radius: 10px; text-decoration: none; width: 100%;
+  }
+  .foot { margin-top: 22px; font-size: 11px; opacity: .55; line-height: 1.7; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">河南翼连科技</div>
+    <div class="title">翼连 CRM</div>
+    <div class="sub">内部客户与项目管理系统</div>
+    <div class="spinner" id="spin"></div>
+    <div class="tip" id="tip">正在打开…</div>
+    <a class="btn" id="btn" href="#">点此进入系统</a>
+    <div class="foot">
+      若长时间无法打开，请联系系统管理员<br>
+      王宪宇（13192227521）
+    </div>
+  </div>
+<script>
+(function () {
+  var FALLBACK = 'https://jjlcxj-ip-39-165-71-254-free.tunnelmole.net/';
+  var tip = document.getElementById('tip');
+  var btn = document.getElementById('btn');
+  var spin = document.getElementById('spin');
+  var jumped = false;
+
+  function go(url) {
+    if (jumped || !url) { return; }
+    jumped = true;
+    btn.setAttribute('href', url);
+    btn.style.display = 'block';
+    tip.textContent = '正在进入系统…';
+    spin.style.display = 'none';
+    try {
+      location.replace(url);
+    } catch (e) {
+      tip.textContent = '请点下方按钮进入系统';
+    }
+  }
+
+  fetch('latest.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      go((data && data.url) ? data.url : FALLBACK);
+    })
+    .catch(function () { go(FALLBACK); });
+
+  setTimeout(function () {
+    if (!jumped) {
+      spin.style.display = 'none';
+      tip.textContent = '网络有点慢，请点下方按钮进入';
+      btn.style.display = 'block';
+      btn.setAttribute('href', FALLBACK);
+    }
+  }, 5000);
+})();
+</script>
+</body>
+</html>
